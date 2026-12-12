@@ -1,0 +1,1 @@
+"""FlashSnip for Windows."""

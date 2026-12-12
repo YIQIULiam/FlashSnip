@@ -1,0 +1,4 @@
+PyQt6>=6.6,<7
+mss>=10.2,<11
+pynput>=1.8,<2
+pywin32>=306; sys_platform == "win32"

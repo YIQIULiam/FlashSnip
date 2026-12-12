@@ -1,0 +1,29 @@
+# Python environments and test artifacts
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# PyInstaller output
+build/
+dist/
+*.spec
+*.exe
+
+# Local settings and desktop files
+.env
+.env.*
+!.env.example
+.idea/
+.vscode/
+*.log
+*.dmp
+*.lnk
+Thumbs.db
+Desktop.ini
+.DS_Store
