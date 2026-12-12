@@ -1,0 +1,75 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows-release:
+    name: Build Windows x64 Single-File EXE
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies and PyInstaller
+        run: python -m pip install -r requirements.txt pytest "PyInstaller>=6,<7"
+
+      - name: Run test suite before packaging
+        run: python -m pytest -q
+
+      - name: Build FlashSnip single-file executable
+        shell: pwsh
+        run: |
+          python -m PyInstaller --noconfirm --clean --onefile --windowed `
+            --name FlashSnip `
+            --paths src `
+            --manifest windows.manifest `
+            --hidden-import pynput.keyboard._win32 `
+            --hidden-import pynput.mouse._win32 `
+            --hidden-import pynput._util.win32 `
+            --hidden-import mss.windows `
+            --workpath build\windows-native `
+            run.py
+
+          if (!(Test-Path "dist\FlashSnip.exe")) {
+            throw "FlashSnip.exe was not generated"
+          }
+
+          $tag = if ($env:GITHUB_REF_TYPE -eq "tag") { $env:GITHUB_REF_NAME } else { "v1.0.0" }
+          New-Item -ItemType Directory -Force stage\FlashSnip, release_out | Out-Null
+          Copy-Item "dist\FlashSnip.exe", LICENSE, README.md, README.en.md -Destination "stage\FlashSnip\"
+          Copy-Item "dist\FlashSnip.exe" -Destination "release_out\FlashSnip.exe"
+
+          $zipName = "FlashSnip-$tag-windows-x64.zip"
+          Compress-Archive -Path "stage\FlashSnip" -DestinationPath "release_out\$zipName" -Force
+
+          $exeHash = (Get-FileHash "release_out\FlashSnip.exe" -Algorithm SHA256).Hash.ToLower()
+          $zipHash = (Get-FileHash "release_out\$zipName" -Algorithm SHA256).Hash.ToLower()
+          Set-Content -Path "release_out\SHA256SUMS.txt" -Encoding UTF8 -Value "$exeHash  FlashSnip.exe`n$zipHash  $zipName"
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            release_out/FlashSnip.exe
+            release_out/*.zip
+            release_out/SHA256SUMS.txt
+          generate_release_notes: true
+          body: |
+            ### Windows 单文件免安装版 / Standalone Windows Executable (x64)
+            - 直接下载 **`FlashSnip.exe`**（或包含许可证说明的 **`FlashSnip-${{ github.ref_name }}-windows-x64.zip`**），双击即可驻留系统托盘，无需安装 Python。
+            - 按 **`Ctrl+Shift+A`** 框选截图到剪贴板，在目标软件按 **`Ctrl+V` / `Shift+Insert`** 粘贴后约 400 ms 自动清除本次剪贴板截图。
+
+            - Download **`FlashSnip.exe`** directly (or **`FlashSnip-${{ github.ref_name }}-windows-x64.zip`** bundled with `LICENSE` & docs) and double-click to run in the system tray—no Python required.
+            - Press **`Ctrl+Shift+A`** to snip a region into memory; after pasting via **`Ctrl+V` / `Shift+Insert`**, FlashSnip automatically scrubs that capture from the clipboard after ~400 ms.

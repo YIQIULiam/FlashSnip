@@ -1,8 +1,23 @@
 # FlashSnip
 
+[![CI](https://github.com/YIQIULiam/FlashSnip/actions/workflows/ci.yml/badge.svg)](https://github.com/YIQIULiam/FlashSnip/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/YIQIULiam/FlashSnip?color=067e81)](https://github.com/YIQIULiam/FlashSnip/releases)
+[![License: GPL-3.0](https://img.shields.io/badge/License-GPL_3.0-slate.svg)](LICENSE)
+[![Platform: Windows 10/11](https://img.shields.io/badge/Platform-Windows_10%2F11-0078d4)](https://github.com/YIQIULiam/FlashSnip/releases)
+
+简体中文 | [English](README.en.md)
+
 FlashSnip 是 Windows 桌面的托盘截图工具。按 **Ctrl+Shift+A** 框选，松开鼠标后，选区就会复制到系统剪贴板。到目标应用按 **Ctrl+V** 或 **Shift+Insert**，FlashSnip 会在约 400 毫秒后尝试清理这一次截图。程序在内存中处理图像，不生成截图文件。
 
+![FlashSnip 框选遮罩、实时像素尺寸提示与托盘菜单示意](docs/capture.png)
+
 ## 开始使用
+
+**方式一：下载单文件 EXE（推荐普通用户）**
+
+前往 [**GitHub Releases**](https://github.com/YIQIULiam/FlashSnip/releases) 下载 `FlashSnip.exe`（或 `FlashSnip-v*-windows-x64.zip`），双击即可启动并驻留右下角系统托盘，无需安装 Python。
+
+**方式二：从源码运行**
 
 从 GitHub 下载源码并解压，或克隆仓库。在包含 `run.py` 的项目根目录打开 PowerShell。需要支持逐显示器 DPI V2 的 Windows 10 或 Windows 11 图形桌面，以及 Python 3.10 或更高版本。下面以 Python 3.12 为例。
 
